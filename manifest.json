@@ -1,24 +1,9 @@
 {
-  "name": "Archery War - Satyam Mishra",
-  "short_name": "Archery War",
-  "description": "50 Levels Archery War Game - Rakshas Yuddh by Satyam Mishra",
+  "name": "Ramayan Yuddh - Ram vs Ravan",
+  "short_name": "Ramayan Yuddh",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0f172a",
   "theme_color": "#facc15",
-  "orientation": "portrait",
-  "icons": [
-    {
-      "src": "https://cdn-icons-png.flaticon.com/512/1702/1702983.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "https://cdn-icons-png.flaticon.com/512/1702/1702983.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    }
-  ]
+  "icons": [{ "src": "https://cdn-icons-png.flaticon.com/512/744/744922.png", "sizes": "512x512", "type": "image/png" }]
 }
