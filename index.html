@@ -64,7 +64,39 @@ const canvas=document.getElementById('game'), ctx=canvas.getContext('2d');
 let score=0, arrows=15, level=1, lives=3, kills=0, gameOver=false, soundOn=true, aimY=280, arrow=null, particles=[], player="Player";
 let target={x:720,y:180,dy:1.5,r:55};
 let wind=0, windTimer=0, audioCtx=null, loopRunning=false;
-let demons=[], demonTimer=0, frame=0;
+demons.forEach(d=>{
+    // परछाई
+    ctx.fillStyle='rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(d.x,d.y+38,28,6,0,0,Math.PI*2); ctx.fill();
+    // पैर
+    ctx.fillStyle='#111'; ctx.fillRect(d.x-14,d.y+22,10,16); ctx.fillRect(d.x+4,d.y+22,10,16);
+    // हाथ
+    ctx.fillStyle=d.ravan?'#7f1d1d':'#15803d'; ctx.fillRect(d.x-32,d.y-5,10,28); ctx.fillRect(d.x+22,d.y-5,10,28);
+    // हाथ में हथियार
+    ctx.fillStyle='#78716c'; ctx.fillRect(d.x-30,d.y-20,6,30);
+    // पेट / शरीर
+    ctx.beginPath(); ctx.ellipse(d.x,d.y,24,30,0,0,Math.PI*2); ctx.fill();
+    // पेट पर सफेद निशान
+    ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(d.x-12,d.y+5); ctx.lineTo(d.x+12,d.y+5); ctx.stroke();
+    // सींग
+    ctx.strokeStyle='#fef3c7'; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(d.x-14,d.y-22); ctx.lineTo(d.x-20,d.y-38); ctx.moveTo(d.x+14,d.y-22); ctx.lineTo(d.x+20,d.y-38); ctx.stroke();
+    // सिर
+    ctx.fillStyle=d.ravan?'#7f1d1d':'#15803d'; ctx.beginPath(); ctx.arc(d.x,d.y-28,18,0,Math.PI*2); ctx.fill();
+    // आंखें - लाल
+    ctx.fillStyle='#ef4444'; ctx.beginPath(); ctx.arc(d.x-8,d.y-30,4,0,Math.PI*2); ctx.arc(d.x+8,d.y-30,4,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#000'; ctx.beginPath(); ctx.arc(d.x-8,d.y-30,1.5,0,Math.PI*2); ctx.arc(d.x+8,d.y-30,1.5,0,Math.PI*2); ctx.fill();
+    // दांत
+    ctx.fillStyle='#fff'; ctx.fillRect(d.x-10,d.y-18,6,6); ctx.fillRect(d.x+4,d.y-18,6,6);
+    ctx.fillStyle='#000'; ctx.fillRect(d.x-7,d.y-18,2,6); ctx.fillRect(d.x+7,d.y-18,2,6);
+    // नाम
+    ctx.fillStyle='#fff'; ctx.font='bold 11px Arial';
+    if(d.ravan){
+      ctx.fillText('👑 RAVAN HP:'+d.hp, d.x-42, d.y-62);
+      // रावण के 10 सिर - छोटे-छोटे
+      for(let i=0;i<10;i++){ ctx.fillStyle='#991b1b'; ctx.beginPath(); ctx.arc(d.x-22+(i%5)*11, d.y-52-Math.floor(i/5)*12, 6,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#facc15'; ctx.beginPath(); ctx.arc(d.x-22+(i%5)*11, d.y-56-Math.floor(i/5)*12, 1.5,0,Math.PI*2); ctx.fill(); }
+    } else {
+      ctx.fillText('👹 राक्षस', d.x-18, d.y-45);
+    }
+});
 let weapon='bow', isPulling=false, pullPower=0;
 let weaponsCost={bow:0, brahm:200, chakra:150, gada:100};
 
