@@ -3,7 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Archery War - 50 Levels | Satyam</title>
+<title>Archery War - 50 Levels | Satyam</title> 
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#facc15">
+<meta name="mobile-web-app-capable" content="yes">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
 body{background:#0f172a;color:white;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:10px}
@@ -327,6 +330,11 @@ document.getElementById('restart').onclick=()=>{
   if(!loopRunning){ loopRunning=true; update(); }
 };
 renderLeaderboard();
+</script> 
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
+}
 </script>
 </body>
 </html>
