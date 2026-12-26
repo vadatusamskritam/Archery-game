@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Archery Pro - Leaderboard</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#0f172a;color:white;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:10px}
+h1{font-size:26px;margin:8px} h1 span{color:#facc15}
+.info{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:6px}
+.box{background:#1e293b;padding:8px 14px;border-radius:20px;font-weight:bold;font-size:14px}
+.box span{color:#facc15}
+canvas{background:linear-gradient(#87ceeb 0%,#e0f7ff 70%,#86efac 70%);border:4px solid #fff;border-radius:12px;max-width:96vw;touch-action:none;cursor:crosshair}
+.btns{margin:10px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+button{padding:11px 22px;border:none;border-radius:25px;font-size:15px;font-weight:bold;cursor:pointer}
+#shoot{background:#facc15} #restart{background:#22c55e;color:#fff} #soundBtn{background:#3b82f6;color:#fff} #shareBtn{background:#25D366;color:#fff}
+#msg{font-size:18px;color:#facc15;font-weight:bold;min-height:24px;text-align:center}
+.bar{width:min(92vw,800px);height:10px;background:#334155;border-radius:10px;overflow:hidden;margin:6px}
+#windBar{height:100%;background:#38bdf8;width:50%;transition:.3s}
+.small{font-size:12px;opacity:.7;text-align:center}
+.card{background:#1e293b;border-radius:14px;padding:14px;width:min(92vw,800px);margin-top:10px}
+.card h3{margin-bottom:8px;color:#facc15}
+.card input{width:100%;padding:11px;border-radius:10px;border:none;outline:none;font-size:16px;margin-bottom:8px}
+.card button{width:100%;background:#facc15;padding:12px}
+#leaderList{list-style:none}
+#leaderList li{display:flex;justify-content:space-between;background:#0f172a;padding:9px 12px;border-radius:10px;margin:5px 0;font-weight:bold}
+#leaderList li:first-child{background:#facc15;color:#000}
+#gameArea{display:none;flex-direction:column;align-items:center;width:100%}
+#gameArea.show{display:flex}
+</style>
+</head>
+<body>
+<h1>🏹 <span>ARCHERY PRO</span></h1>
+
+<div class="card" id="loginCard">
+  <h3>👤 अपना नाम लिखो और खेलो</h3>
+  <input id="playerName" placeholder="जैसे - Satyam Mishra" maxlength="20">
+  <button onclick="startGame()">▶️ GAME START</button>
+  <p class="small" style="margin-top:6px">नाम से ही Leaderboard में Score Save होगा</p>
+</div>
+
+<div id="gameArea">
+<div class="info">
+  <div class="box">👤 <span id="showName">Player</span></div>
+  <div class="box">Score: <span id="score">0</span></div>
+  <div class="box">Level: <span id="level">1</span></div>
+  <div class="box">तीर: <span id="arrows">10</span></div>
+  <div class="box">हवा: <span id="wind">0</span></div>
+</div>
+<div class="bar"><div id="windBar"></div></div>
+<canvas id="game" width="800" height="450"></canvas>
+<div id="msg">निशाना लगाओ!</div>
+<div class="btns">
+  <button id="shoot">🏹 SHOOT</button>
+  <button id="restart">🔄 RESTART</button>
+  <button id="soundBtn">🔊 SOUND: ON</button>
+  <button id="shareBtn">📤 SHARE SCORE</button>
+</div>
+<div class="card">
+  <h3>🏆 TOP 5 LEADERBOARD</h3>
+  <ul id="leaderList"></ul>
+  <p class="small">Score इसी Browser में Save होता है।</p>
+</div>
+</div>
+
+<script>
+const canvas=document.getElementById('game'), ctx=canvas.getContext('2d');
+let score=0, arrows=10, level=1, gameOver=false, soundOn=true, aimY=280, arrow=null, particles=[], player="Player";
+let target={x:720,y:180,dy:1.5,r:55};
+let wind=0, windTimer=0, audioCtx=null, loopRunning=false;
+
+function startGame(){
+  let n=document.getElementById('playerName').value.trim();
+  if(!n){ alert('पहले अपना नाम लिखो भाई!'); return; }
+  player=n;
+  document.getElementById('showName').innerText=player;
+  document.getElementById('loginCard').style.display='none';
+  document.getElementById('gameArea').classList.add('show');
+  renderLeaderboard(); draw();
+  if(!loopRunning){ loopRunning=true; update(); }
+}
+function renderLeaderboard(){
+  let list=JSON.parse(localStorage.getItem('archeryLeader')||'[]');
+  let ul=document.getElementById('leaderList');
+  if(list.length===0){ ul.innerHTML='<li><span>अभी कोई Score नहीं</span><span>0</span></li>'; return; }
+  ul.innerHTML=list.map((p,i)=>`<li><span>${i===0?'👑 ':''}${i+1}. ${p.name}</span><span>${p.score} pts | Lv ${p.level}</span></li>`).join('');
+}
+function saveScore(){
+  let list=JSON.parse(localStorage.getItem('archeryLeader')||'[]');
+  list.push({name:player, score:score, level:level});
+  list.sort((a,b)=>b.score-a.score);
+  list=list.slice(0,5);
+  localStorage.setItem('archeryLeader', JSON.stringify(list));
+  renderLeaderboard();
+}
+function playSound(type){
+  if(!soundOn) return;
+  try{
+    if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    let o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.connect(g); g.connect(audioCtx.destination);
+    if(type==='shoot'){ o.frequency.value=800; o.frequency.exponentialRampToValueAtTime(200,audioCtx.currentTime+0.15); }
+    if(type==='hit'){ o.frequency.value=1200; o.frequency.exponentialRampToValueAtTime(600,audioCtx.currentTime+0.1); }
+    if(type==='miss'){ o.frequency.value=200; o.frequency.exponentialRampToValueAtTime(80,audioCtx.currentTime+0.3); }
+    if(type==='level'){ o.frequency.value=500; o.frequency.exponentialRampToValueAtTime(1500,audioCtx.currentTime+0.3); }
+    g.gain.value=0.2; o.start(); o.stop(audioCtx.currentTime+0.3);
+  }catch(e){}
+}
+function drawArcher(){
+  let y=aimY;
+  ctx.strokeStyle='#1e293b'; ctx.lineWidth=5;
+  ctx.beginPath(); ctx.moveTo(55,y+45); ctx.lineTo(45,y+75); ctx.moveTo(65,y+45); ctx.lineTo(75,y+75); ctx.stroke();
+  ctx.fillStyle='#f59e0b'; ctx.fillRect(45,y+5,25,45);
+  ctx.fillStyle='#fcd7b0'; ctx.beginPath(); ctx.arc(58,y-8,13,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#111'; ctx.fillRect(45,y-20,26,6);
+  ctx.fillStyle='#000'; ctx.fillRect(62,y-10,3,3);
+  ctx.strokeStyle='#fcd7b0'; ctx.lineWidth=6;
+  ctx.beginPath(); ctx.moveTo(65,y+15); ctx.lineTo(85,y+2); ctx.stroke();
+  ctx.strokeStyle='#78350f'; ctx.lineWidth=5;
+  ctx.beginPath(); ctx.arc(92,y,52,-Math.PI/2.4,Math.PI/2.4); ctx.stroke();
+  ctx.strokeStyle='#fff'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(92,y-46); ctx.lineTo(92,y+46); ctx.stroke();
+  if(!arrow){
+    ctx.strokeStyle='#111'; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.moveTo(35,y); ctx.lineTo(105,y); ctx.stroke();
+    ctx.fillStyle='#ef4444'; ctx.beginPath(); ctx.moveTo(105,y); ctx.lineTo(92,y-5); ctx.lineTo(92,y+5); ctx.fill();
+  }
+}
+function draw(){
+  ctx.clearRect(0,0,800,450);
+  ctx.fillStyle='rgba(255,255,255,.8)';
+  ctx.beginPath(); ctx.ellipse(200,60,50,18,0,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(500,40,60,20,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#78350f'; ctx.fillRect(target.x-4,target.y+target.r,8,Math.max(0,380-(target.y+target.r)));
+  let colors=['#ef4444','#fff','#3b82f6','#facc15','#ef4444'];
+  for(let i=0;i<5;i++){ ctx.beginPath(); ctx.arc(target.x,target.y,target.r-i*10,0,Math.PI*2); ctx.fillStyle=colors[i]; ctx.fill(); ctx.strokeStyle='#000'; ctx.stroke(); }
+  drawArcher();
+  if(arrow){
+    ctx.strokeStyle='#111'; ctx.lineWidth=4;
+    ctx.beginPath(); ctx.moveTo(arrow.x-70,arrow.y); ctx.lineTo(arrow.x,arrow.y); ctx.stroke();
+    ctx.fillStyle='#ef4444'; ctx.beginPath(); ctx.moveTo(arrow.x,arrow.y); ctx.lineTo(arrow.x-12,arrow.y-6); ctx.lineTo(arrow.x-12,arrow.y+6); ctx.fill();
+  }
+  particles.forEach(p=>{ ctx.fillStyle=p.c; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill(); });
+  ctx.fillStyle='#0ea5e9'; ctx.font='bold 16px Arial';
+  ctx.fillText(wind>0?'🌬️ → '+wind : wind<0?'← 🌬️ '+Math.abs(wind) : '🌬️ हवा शांत', 320, 28);
+}
+function update(){
+  if(gameOver){ loopRunning=false; draw(); return; }
+  target.y+=target.dy;
+  if(target.y>320||target.y<80) target.dy*=-1;
+  windTimer++;
+  if(windTimer>180){ wind=Math.floor(Math.random()*5)-2; windTimer=0; document.getElementById('wind').innerText=wind; document.getElementById('windBar').style.width=(50+wind*10)+'%'; }
+  particles=particles.filter(p=>{ p.x+=p.vx; p.y+=p.vy; p.r-=0.3; return p.r>0; });
+  if(arrow){
+    arrow.x+=15; arrow.y+=wind*0.4;
+    let dx=arrow.x-target.x, dy=arrow.y-target.y, dist=Math.sqrt(dx*dx+dy*dy);
+    if(dist<target.r){
+      let pts=dist<12?100:dist<25?50:dist<35?25:10;
+      score+=pts; playSound('hit');
+      for(let i=0;i<15;i++) particles.push({x:target.x,y:target.y,vx:(Math.random()-0.5)*6,vy:(Math.random()-0.5)*6,r:5,c:'#facc15'});
+      document.getElementById('msg').innerText=`🎯 शानदार ${player}! +${pts} पॉइंट!`;
+      document.getElementById('score').innerText=score;
+      arrow=null;
+      if(score>=200 && level===1){ level=2; target.dy=2.8; target.r=48; document.getElementById('level').innerText=2; document.getElementById('msg').innerText='🔥 LEVEL 2!'; playSound('level'); arrows+=3; document.getElementById('arrows').innerText=arrows; }
+      else if(score>=450 && level===2){ level=3; target.dy=4.2; target.r=40; document.getElementById('level').innerText=3; document.getElementById('msg').innerText='💥 LEVEL 3!'; playSound('level'); arrows+=3; document.getElementById('arrows').innerText=arrows; }
+      checkEnd();
+    } else if(arrow.x>800){
+      playSound('miss'); document.getElementById('msg').innerText='❌ चूक गए!'; arrow=null; checkEnd();
+    }
+  }
+  draw();
+  requestAnimationFrame(update);
+}
+function shoot(){
+  if(gameOver||arrow||arrows<=0) return;
+  arrows--; document.getElementById('arrows').innerText=arrows;
+  arrow={x:105,y:aimY}; playSound('shoot');
+}
+function checkEnd(){
+  if(arrows<=0 && !arrow){
+    gameOver=true; saveScore();
+    document.getElementById('msg').innerText=`🏆 Game Over ${player}! Score: ${score} | Leaderboard में Save हो गया!`;
+  }
+}
+canvas.addEventListener('mousemove',e=>{ let r=canvas.getBoundingClientRect(); aimY=(e.clientY-r.top)*(450/r.height); aimY=Math.max(70,Math.min(360,aimY)); });
+canvas.addEventListener('click',shoot);
+canvas.addEventListener('touchmove',e=>{ let r=canvas.getBoundingClientRect(); aimY=(e.touches[0].clientY-r.top)*(450/r.height); e.preventDefault(); },{passive:false});
+document.getElementById('shoot').onclick=shoot;
+document.getElementById('soundBtn').onclick=function(){ soundOn=!soundOn; this.innerText=soundOn?'🔊 SOUND: ON':'🔇 SOUND: OFF'; };
+document.getElementById('shareBtn').onclick=()=>{
+  let text=`🏹 Archery Pro में ${player} ने ${score} पॉइंट बनाए! क्या तुम हरा सकते हो? खेलो यहाँ: ${location.href}`;
+  window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank');
+};
+document.getElementById('restart').onclick=()=>{
+  score=0; arrows=10; level=1; arrow=null; gameOver=false; target.dy=1.5; target.r=55; wind=0;
+  document.getElementById('score').innerText=0; document.getElementById('arrows').innerText=10; document.getElementById('level').innerText=1;
+  document.getElementById('msg').innerText='नया गेम शुरू!';
+  if(!loopRunning){ loopRunning=true; update(); }
+};
+renderLeaderboard();
+</script>
+</body>
+</html>
