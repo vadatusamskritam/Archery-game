@@ -3,25 +3,31 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Archery War - 50 Levels | Satyam</title> 
+<title>Ramayan Yuddh - Ram vs Ravan | Satyam Mishra</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#facc15">
 <meta name="mobile-web-app-capable" content="yes">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
 body{background:#0f172a;color:white;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:10px}
-h1{font-size:24px;margin:6px;text-align:center} h1 span{color:#facc15}
+h1{font-size:22px;margin:6px;text-align:center} h1 span{color:#facc15}
 .info{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:6px}
 .box{background:#1e293b;padding:7px 12px;border-radius:20px;font-weight:bold;font-size:13px}
 .box span{color:#facc15}
 canvas{border:4px solid #fff;border-radius:12px;max-width:96vw;touch-action:none;cursor:crosshair}
+.weapons{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:6px}
+.weapons button{padding:10px 14px;border-radius:20px;border:2px solid #444;background:#1e293b;color:#fff;font-weight:bold;cursor:pointer;font-size:13px}
+.weapons button.active{background:#facc15;color:#000;border-color:#facc15;transform:scale(1.05)}
+.weapons button.divine{background:linear-gradient(45deg,#f97316,#facc15);color:#000}
 .btns{margin:10px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-button{padding:11px 20px;border:none;border-radius:25px;font-size:14px;font-weight:bold;cursor:pointer}
-#shoot{background:#facc15} #restart{background:#22c55e;color:#fff} #soundBtn{background:#3b82f6;color:#fff} #shareBtn{background:#25D366;color:#fff}
-#msg{font-size:17px;color:#facc15;font-weight:bold;min-height:24px;text-align:center}
-.bar{width:min(92vw,800px);height:10px;background:#334155;border-radius:10px;overflow:hidden;margin:6px}
-#windBar{height:100%;background:#38bdf8;width:50%;transition:.3s}
-#hpBar{height:100%;background:#ef4444;width:100%;transition:.3s}
+.btns button{padding:11px 20px;border:none;border-radius:25px;font-size:14px;font-weight:bold;cursor:pointer}
+#shoot{background:#facc15} #restart{background:#22c55e;color:#fff} #soundBtn{background:#3b82f6;color:#fff} #shareBtn{background:#25D366;color:#fff} #installBtn{background:#fff;color:#000} #musicBtn{background:#9333ea;color:#fff}
+#msg{font-size:16px;color:#facc15;font-weight:bold;min-height:24px;text-align:center}
+#divineMsg{font-size:20px;color:#f97316;font-weight:bold;text-align:center;min-height:26px;text-shadow:0 0 10px #f97316}
+.bar{width:min(92vw,800px);height:12px;background:#334155;border-radius:10px;overflow:hidden;margin:4px}
+#powerBar{height:100%;background:linear-gradient(90deg,#22c55e,#facc15,#ef4444);width:0%}
+#hpBar{height:100%;background:#ef4444;width:100%}
+#windBar{height:100%;background:#38bdf8;width:50%}
 .small{font-size:12px;opacity:.7;text-align:center}
 .card{background:#1e293b;border-radius:14px;padding:14px;width:min(92vw,800px);margin-top:10px}
 .card h3{margin-bottom:8px;color:#facc15}
@@ -35,118 +41,121 @@ button{padding:11px 20px;border:none;border-radius:25px;font-size:14px;font-weig
 .adBox{background:#facc15;color:#000;text-align:center;padding:10px;border-radius:10px;font-weight:bold;margin-top:10px;width:min(92vw,800px);font-size:14px}
 .donate{background:#fff;color:#000;text-align:center;padding:12px;border-radius:10px;margin-top:8px;width:min(92vw,800px)}
 .donate a{display:inline-block;background:#6d28d9;color:#fff;padding:10px 20px;border-radius:20px;text-decoration:none;font-weight:bold;margin-top:6px}
+#splash{position:fixed;top:0;left:0;width:100%;height:100%;background:#0f172a;z-index:9999;display:flex;align-items:center;justify-content:center;text-align:center;transition:opacity .5s}
+#splash.hide{opacity:0;pointer-events:none}
+.splashBox h2{font-size:32px;color:#facc15;letter-spacing:3px;margin:10px 0 4px}
+.splashBox p{color:#94a3b8;font-size:13px;letter-spacing:2px}
+.splashBox .line{width:120px;height:3px;background:#facc15;margin:16px auto;border-radius:10px}
+.splashBox h3{font-size:16px;color:#fff;letter-spacing:2px;line-height:1.6}
+.splashBox h3 span{font-size:26px;color:#facc15}
+.loading{margin-top:14px!important;color:#22c55e!important;animation:blink 1s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
 </style>
 </head>
 <body>
-<h1>🏹 <span>ARCHERY WAR</span> - 50 LEVELS 👹</h1>
-
+<div id="splash"><div class="splashBox"><div style="font-size:60px">🏹</div><h2>RAMAYAN YUDDH</h2><p>RAM vs RAVAN • 50 LEVELS</p><div class="line"></div><h3>POWERED BY<br><span>SATYAM MISHRA</span></h3><p class="loading">Yuddh Taiyaar Ho Raha Hai...</p></div></div>
+<h1>🏹 <span>RAMAYAN YUDDH</span> - RAM vs RAVAN 👹</h1>
 <div class="card" id="loginCard">
-  <h3>👤 अपना नाम लिखो - योद्धा बनो</h3>
+  <h3>👤 योद्धा (राम) का नाम लिखो</h3>
   <input id="playerName" placeholder="जैसे - Satyam Mishra" maxlength="20">
   <button onclick="startGame()">⚔️ YUDDH SHURU KARO</button>
-  <p class="small">50 Level | राक्षसों से युद्ध | हर Level कठिन होगा</p>
+  <button id="installBtn" onclick="installApp()" style="background:#fff;color:#000;margin-top:8px">📱 APP DOWNLOAD KARO</button>
+  <p class="small">राम + लक्ष्मण + हनुमान + वानर सेना | ब्रह्मास्त्र का आह्वान करो!</p>
 </div>
-
 <div id="gameArea">
 <div class="info">
   <div class="box">👤 <span id="showName">Player</span></div>
   <div class="box">Score: <span id="score">0</span></div>
   <div class="box">Level: <span id="level">1</span>/50</div>
-  <div class="box">तीर: <span id="arrows">12</span></div>
+  <div class="box">तीर: <span id="arrows">15</span></div>
   <div class="box">❤️ Life: <span id="lives">3</span></div>
-  <div class="box">👹 राक्षस मारे: <span id="kills">0</span></div>
+  <div class="box">👹 मारे: <span id="kills">0</span></div>
   <div class="box">हवा: <span id="wind">0</span></div>
   <div class="box">🌄 <span id="bgName">जंगल</span></div>
 </div>
+<div id="divineMsg"></div>
+<div class="small">⚡ POWER - दबा के रखो, खींचो, छोड़ो!</div>
+<div class="bar"><div id="powerBar"></div></div>
 <div class="bar"><div id="hpBar"></div></div>
 <div class="bar"><div id="windBar"></div></div>
+<div class="weapons">
+  <button id="w-bow" class="active" onclick="selectWeapon('bow')">🏹 राम धनुष (Free)</button>
+  <button id="w-brahm" class="divine" onclick="selectWeapon('brahm')">🔥 ब्रह्मास्त्र (200 pts)</button>
+  <button id="w-chakra" class="divine" onclick="selectWeapon('chakra')">🌀 विष्णु चक्र (150 pts)</button>
+  <button id="w-gada" onclick="selectWeapon('gada')">🔨 हनुमान गदा (100 pts)</button>
+</div>
 <canvas id="game" width="800" height="450"></canvas>
-<div id="msg">राक्षस आ रहे हैं! तैयार रहो!</div>
+<div id="msg">धर्म की जय हो! रावण की सेना आ रही है!</div>
 <div class="btns">
   <button id="shoot">🏹 SHOOT</button>
   <button id="restart">🔄 RESTART</button>
   <button id="soundBtn">🔊 SOUND: ON</button>
+  <button id="musicBtn">🎵 MUSIC: OFF</button>
   <button id="shareBtn">📤 SHARE</button>
 </div>
-
-<!-- 💰 OWNER EARNING - AD PLACEHOLDER -->
-<div class="adBox">
-  📢 AD SPACE - यहाँ तुम्हारा Google AdSense Ad लगेगा, जिससे तुम्हें पैसे मिलेंगे
-  <!-- Google AdSense Code यहाँ Paste करना है, Approval के बाद -->
-  <!-- <ins class="adsbygoogle" ...></ins> -->
+<div class="adBox">📢 AD SPACE - Google AdSense</div>
+<div class="donate">❤️ Support करो<br><a href="upi://pay?pa=8005100568@axl&pn=Satyam%20Mishra&cu=INR&tn=Archery%20Game%20Support" target="_blank">☕ Support - ₹10 / ₹50 Donate</a></div>
+<div class="card"><h3>🏆 TOP 5 YODHA</h3><ul id="leaderList"></ul></div>
 </div>
-<div class="donate">
-  ❤️ गेम पसंद आया? Developer को Support करो<br>
-  <a href="upi://pay?pa=8005100568@axl&pn=Satyam%20Mishra&cu=INR&tn=Archery%20Game%20Support" target="_blank">☕ Support - ₹10 / ₹50 Donate</a>☕ Support - ₹10 / ₹50 Donate</a>
-  <p class="small" style="margin-top:6px">अपना UPI Link / BuyMeCoffee Link यहाँ डाल देना</p>
-</div>
-
-<div class="card">
-  <h3>🏆 TOP 5 WARRIORS</h3>
-  <ul id="leaderList"></ul>
-</div>
-</div>
-
 <script>
+setTimeout(()=>{ document.getElementById('splash').classList.add('hide'); setTimeout(()=>{ document.getElementById('splash').style.display='none'; },500); },2500);
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); deferredPrompt=e; });
+function installApp(){ if(deferredPrompt){ deferredPrompt.prompt(); } else { alert('Chrome में 3 Dot > Add to Home Screen दबाओ'); } }
+// MUSIC
+let musicOn=false, musicTimer=null, musicCtx=null, beatCount=0;
+function startMusic(){ if(!musicCtx) musicCtx=new (window.AudioContext||window.webkitAudioContext)(); if(musicTimer) clearInterval(musicTimer); musicTimer=setInterval(()=>{ if(!musicOn) return; beatCount++; playDrum(beatCount%4===0 ? 'dha' : beatCount%2===0 ? 'dhin' : 'na'); if(beatCount%16===0) playShankh(); if(beatCount%32===0) playGhanti(); }, 420); }
+function playDrum(type){ if(!musicCtx) return; let o=musicCtx.createOscillator(), g=musicCtx.createGain(); o.connect(g); g.connect(musicCtx.destination); if(type==='dha'){ o.type='sine'; o.frequency.value=120; o.frequency.exponentialRampToValueAtTime(50,musicCtx.currentTime+0.25); g.gain.value=0.5; } if(type==='dhin'){ o.type='triangle'; o.frequency.value=200; o.frequency.exponentialRampToValueAtTime(80,musicCtx.currentTime+0.15); g.gain.value=0.3; } if(type==='na'){ o.type='square'; o.frequency.value=400; o.frequency.exponentialRampToValueAtTime(200,musicCtx.currentTime+0.08); g.gain.value=0.12; } o.start(); o.stop(musicCtx.currentTime+0.3); }
+function playShankh(){ let o=musicCtx.createOscillator(), g=musicCtx.createGain(); o.type='sawtooth'; o.frequency.value=300; o.frequency.linearRampToValueAtTime(600, musicCtx.currentTime+0.4); o.frequency.linearRampToValueAtTime(350, musicCtx.currentTime+1.2); g.gain.value=0.15; g.gain.exponentialRampToValueAtTime(0.01, musicCtx.currentTime+1.4); o.connect(g); g.connect(musicCtx.destination); o.start(); o.stop(musicCtx.currentTime+1.4); }
+function playGhanti(){ let o=musicCtx.createOscillator(), g=musicCtx.createGain(); o.type='sine'; o.frequency.value=1200; g.gain.value=0.12; o.connect(g); g.connect(musicCtx.destination); o.start(); o.stop(musicCtx.currentTime+0.4); setTimeout(()=>{ let o2=musicCtx.createOscillator(), g2=musicCtx.createGain(); o2.type='sine'; o2.frequency.value=900; g2.gain.value=0.1; o2.connect(g2); g2.connect(musicCtx.destination); o2.start(); o2.stop(musicCtx.currentTime+0.4); },200); }
+document.getElementById('musicBtn').onclick=function(){ musicOn=!musicOn; this.innerText = musicOn ? '🎵 MUSIC: ON' : '🎵 MUSIC: OFF'; this.style.background = musicOn ? '#22c55e' : '#9333ea'; if(musicOn){ startMusic(); } else { if(musicTimer) clearInterval(musicTimer); } };
+
 const canvas=document.getElementById('game'), ctx=canvas.getContext('2d');
-let score=0, arrows=12, level=1, lives=3, kills=0, gameOver=false, soundOn=true, aimY=280, arrow=null, particles=[], player="Player";
+let score=0, arrows=15, level=1, lives=3, kills=0, gameOver=false, soundOn=true, aimY=280, arrow=null, particles=[], player="Player";
 let target={x:720,y:180,dy:1.5,r:55};
 let wind=0, windTimer=0, audioCtx=null, loopRunning=false;
 let demons=[], demonTimer=0, frame=0;
-
-// BACKGROUNDS - हर 5 Level पर बदलेगा
+let weapon='bow', isPulling=false, pullPower=0;
+let weaponsCost={bow:0, brahm:200, chakra:150, gada:100};
+let divineMode=0, lightning=[], clouds=[], rain=[];
+let allies=[], hanumanTimer=0, lakshmanTimer=0;
+let vanarSena=[];
+for(let i=0;i<4;i++) vanarSena.push({x: 20+i*35, y: 385+Math.random()*10, dir: 1, speed: 0.5+Math.random()*0.5});
 const BGS=[
  {name:'जंगल', sky:['#87ceeb','#e0f7ff'], ground:'#86efac'},
- {name:'रेगिस्तान', sky:['#fde68a','#fef3c7'], ground:'#d97706'},
- {name:'रात', sky:['#0f172a','#1e293b'], ground:'#334155'},
- {name:'बर्फ', sky:['#e0f2fe','#ffffff'], ground:'#bae6fd'},
- {name:'ज्वालामुखी', sky:['#7c2d12','#ef4444'], ground:'#451a03'},
- {name:'समुद्र किनारा', sky:['#38bdf8','#bae6fd'], ground:'#facc15'},
- {name:'पहाड़', sky:['#a7f3d0','#ecfdf5'], ground:'#4d7c0f'},
- {name:'अंधेरी गुफा', sky:['#111827','#374151'], ground:'#1f2937'},
- {name:'गुलाबी आकाश', sky:['#fbcfe8','#fdf2f8'], ground:'#86efac'},
+ {name:'लंका', sky:['#fde68a','#fef3c7'], ground:'#d97706'},
+ {name:'रात - लंका', sky:['#0f172a','#1e293b'], ground:'#334155'},
+ {name:'बर्फ - हिमालय', sky:['#e0f2fe','#ffffff'], ground:'#bae6fd'},
+ {name:'लंका दहन', sky:['#7c2d12','#ef4444'], ground:'#451a03'},
+ {name:'समुद्र - सेतु', sky:['#38bdf8','#bae6fd'], ground:'#facc15'},
+ {name:'किष्किंधा', sky:['#a7f3d0','#ecfdf5'], ground:'#4d7c0f'},
+ {name:'गुफा', sky:['#111827','#374151'], ground:'#1f2937'},
+ {name:'अयोध्या', sky:['#fbcfe8','#fdf2f8'], ground:'#86efac'},
  {name:'युद्ध मैदान', sky:['#57534e','#78716c'], ground:'#44403c'},
 ];
 function getBG(){ return BGS[Math.floor((level-1)/5)%BGS.length]; }
-function getDifficulty(){
-  return {
-    speed: 1.2 + level*0.22, // Level 50 पर ~12.2 - बहुत तेज
-    radius: Math.max(28, 58 - level*0.5), // छोटा होता जाएगा
-    windMax: Math.min(6, 1 + Math.floor(level/8)), // हवा तेज
-    demonSpeed: 0.6 + level*0.08,
-    demonCount: Math.min(4, 1 + Math.floor(level/10)),
-    arrowsPerLevel: 12
-  };
+function getDifficulty(){ return { speed: 1.2 + level*0.22, radius: Math.max(28, 58 - level*0.5), windMax: Math.min(6, 1 + Math.floor(level/8)), demonSpeed: 0.6 + level*0.08, demonCount: Math.min(5, 1 + Math.floor(level/8)) }; }
+function invokeDivine(name){
+  divineMode=120;
+  document.getElementById('divineMsg').innerText = name==='brahm' ? '🔥 ॐ ब्रह्मास्त्राय नमः! ब्रह्मास्त्र का आह्वान!' : '🌀 ॐ विष्णवे नमः! सुदर्शन चक्र का आह्वान!';
+  playSound('thunder');
+  for(let i=0;i<6;i++){ lightning.push({x:100+Math.random()*600, y:0, life:20+Math.random()*20}); }
+  for(let i=0;i<8;i++){ clouds.push({x:Math.random()*800, y:20+Math.random()*60, s:60+Math.random()*60}); }
+  for(let i=0;i<80;i++){ rain.push({x:Math.random()*800, y:Math.random()*400, speed:8+Math.random()*6}); }
+  setTimeout(()=>{ document.getElementById('divineMsg').innerText=''; },3000);
 }
-function startGame(){
-  let n=document.getElementById('playerName').value.trim();
-  if(!n){ alert('पहले नाम लिखो योद्धा!'); return; }
-  player=n; document.getElementById('showName').innerText=player;
-  document.getElementById('loginCard').style.display='none';
-  document.getElementById('gameArea').classList.add('show');
-  applyLevel(); renderLeaderboard(); draw();
-  if(!loopRunning){ loopRunning=true; update(); }
+function selectWeapon(w){
+  if(score < weaponsCost[w] && w!=='bow'){ alert(w+' के लिए '+weaponsCost[w]+' Points चाहिए! अभी '+score+' हैं।'); return; }
+  weapon=w;
+  document.querySelectorAll('.weapons button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('w-'+(w==='bow'?'bow':w==='brahm'?'brahm':w==='chakra'?'chakra':'gada')).classList.add('active');
+  if(w==='brahm' || w==='chakra') invokeDivine(w);
+  document.getElementById('msg').innerText = w==='brahm'?'🔥 ब्रह्मास्त्र तैयार! आसमान गरज रहा है!' : w==='chakra'?'🌀 सुदर्शन चक्र तैयार! बिजली कड़क रही है!' : w==='gada'?'🔨 हनुमान गदा तैयार! जय बजरंग बली!' : '🏹 श्री राम धनुष तैयार! जय श्री राम!';
 }
-function applyLevel(){
-  let d=getDifficulty();
-  target.dy=d.speed; target.r=d.radius;
-  document.getElementById('level').innerText=level;
-  document.getElementById('bgName').innerText=getBG().name;
-  document.getElementById('arrows').innerText=arrows;
-}
-function renderLeaderboard(){
-  let list=JSON.parse(localStorage.getItem('archeryWarLeader')||'[]');
-  let ul=document.getElementById('leaderList');
-  if(!list.length){ ul.innerHTML='<li><span>अभी कोई योद्धा नहीं</span><span>0</span></li>'; return; }
-  ul.innerHTML=list.map((p,i)=>`<li><span>${i===0?'👑 ':''}${i+1}. ${p.name}</span><span>${p.score} pts | Lv ${p.level} | 👹 ${p.kills}</span></li>`).join('');
-}
-function saveScore(){
-  let list=JSON.parse(localStorage.getItem('archeryWarLeader')||'[]');
-  list.push({name:player, score:score, level:level, kills:kills});
-  list.sort((a,b)=>b.score-a.score); list=list.slice(0,5);
-  localStorage.setItem('archeryWarLeader', JSON.stringify(list));
-  renderLeaderboard();
-}
+function startGame(){ let n=document.getElementById('playerName').value.trim(); if(!n){ alert('पहले नाम लिखो योद्धा!'); return; } player=n; document.getElementById('showName').innerText=player; document.getElementById('loginCard').style.display='none'; document.getElementById('gameArea').classList.add('show'); applyLevel(); renderLeaderboard(); draw(); if(!loopRunning){ loopRunning=true; update(); } }
+function applyLevel(){ let d=getDifficulty(); target.dy=d.speed; target.r=d.radius; document.getElementById('level').innerText=level; document.getElementById('bgName').innerText=getBG().name; document.getElementById('arrows').innerText=arrows; }
+function renderLeaderboard(){ let list=JSON.parse(localStorage.getItem('archeryWarLeader')||'[]'); let ul=document.getElementById('leaderList'); if(!list.length){ ul.innerHTML='<li><span>अभी कोई योद्धा नहीं</span><span>0</span></li>'; return; } ul.innerHTML=list.map((p,i)=>`<li><span>${i===0?'👑 ':''}${i+1}. ${p.name}</span><span>${p.score} pts | Lv ${p.level} | 👹 ${p.kills}</span></li>`).join(''); }
+function saveScore(){ let list=JSON.parse(localStorage.getItem('archeryWarLeader')||'[]'); list.push({name:player, score:score, level:level, kills:kills}); list.sort((a,b)=>b.score-a.score); list=list.slice(0,5); localStorage.setItem('archeryWarLeader', JSON.stringify(list)); renderLeaderboard(); }
 function playSound(t){
   if(!soundOn) return;
   try{
@@ -154,187 +163,82 @@ function playSound(t){
     let o=audioCtx.createOscillator(), g=audioCtx.createGain(); o.connect(g); g.connect(audioCtx.destination);
     if(t==='shoot'){ o.frequency.value=800; o.frequency.exponentialRampToValueAtTime(200,audioCtx.currentTime+0.15); }
     if(t==='hit'){ o.frequency.value=1200; o.frequency.exponentialRampToValueAtTime(600,audioCtx.currentTime+0.1); }
+    if(t==='blast'){ o.frequency.value=100; o.frequency.exponentialRampToValueAtTime(40,audioCtx.currentTime+0.5); }
+    if(t==='thunder'){ o.type='sawtooth'; o.frequency.value=60; o.frequency.exponentialRampToValueAtTime(30,audioCtx.currentTime+0.8); g.gain.value=0.5; let o2=audioCtx.createOscillator(); o2.type='sawtooth'; o2.frequency.value=120; o2.frequency.exponentialRampToValueAtTime(50,audioCtx.currentTime+0.5); let g2=audioCtx.createGain(); g2.gain.value=0.3; o2.connect(g2); g2.connect(audioCtx.destination); o2.start(); o2.stop(audioCtx.currentTime+0.6); }
     if(t==='demon'){ o.frequency.value=400; o.frequency.exponentialRampToValueAtTime(80,audioCtx.currentTime+0.3); }
     if(t==='hurt'){ o.frequency.value=150; o.frequency.exponentialRampToValueAtTime(60,audioCtx.currentTime+0.4); }
     if(t==='level'){ o.frequency.value=500; o.frequency.exponentialRampToValueAtTime(1500,audioCtx.currentTime+0.4); }
-    g.gain.value=0.2; o.start(); o.stop(audioCtx.currentTime+0.35);
+    if(t!=='thunder') g.gain.value=0.25;
+    o.start(); o.stop(audioCtx.currentTime+0.8);
   }catch(e){}
 }
 function spawnDemon(){
   let d=getDifficulty();
   let y=80+Math.random()*250;
-  let isBoss = level%10===0 && demons.length===0; // हर 10वें Level पर BOSS
-  demons.push({x:800, y:y, hp: isBoss?3:1, speed:d.demonSpeed*(isBoss?0.7:1), boss:isBoss, wob:Math.random()*100});
+  let isRavan = level%10===0 && !demons.some(x=>x.ravan);
+  let isBoss = level%10===0 && demons.length===0;
+  demons.push({x:800, y:y, hp: isRavan?10 : isBoss?5:1, speed:d.demonSpeed*(isRavan?0.5:1), boss:isBoss, ravan:isRavan, wob:Math.random()*100});
 }
-function drawArcher(){
+function drawRam(){
   let y=aimY;
-  ctx.strokeStyle='#1e293b'; ctx.lineWidth=5;
-  ctx.beginPath(); ctx.moveTo(55,y+45); ctx.lineTo(45,y+75); ctx.moveTo(65,y+45); ctx.lineTo(75,y+75); ctx.stroke();
-  ctx.fillStyle='#f59e0b'; ctx.fillRect(45,y+5,25,45);
-  ctx.fillStyle='#fcd7b0'; ctx.beginPath(); ctx.arc(58,y-8,13,0,Math.PI*2); ctx.fill();
-  ctx.fillStyle='#dc2626'; ctx.fillRect(45,y-22,26,7);
-  ctx.fillStyle='#000'; ctx.fillRect(62,y-10,3,3);
-  ctx.strokeStyle='#fcd7b0'; ctx.lineWidth=6; ctx.beginPath(); ctx.moveTo(65,y+15); ctx.lineTo(85,y+2); ctx.stroke();
-  ctx.strokeStyle='#78350f'; ctx.lineWidth=5; ctx.beginPath(); ctx.arc(92,y,52,-Math.PI/2.4,Math.PI/2.4); ctx.stroke();
-  ctx.strokeStyle='#fff'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(92,y-46); ctx.lineTo(92,y+46); ctx.stroke();
+  ctx.fillStyle='rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.ellipse(58,y+82,34,6,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#facc15'; ctx.fillRect(46,y+48,14,30);
+  ctx.fillStyle='#f59e0b'; ctx.fillRect(60,y+48,14,30);
+  ctx.fillStyle='#7c2d12'; ctx.fillRect(46,y+74,28,5);
+  ctx.fillStyle='#3b82f6'; ctx.fillRect(44,y+8,28,42);
+  ctx.fillStyle='#facc15'; ctx.fillRect(44,y+8,28,4);
+  ctx.fillStyle='#fbbf24'; ctx.fillRect(44,y+38,28,6);
+  ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(48,y+10); ctx.lineTo(68,y+44); ctx.stroke();
+  ctx.fillStyle='#3b82f6'; ctx.beginPath(); ctx.arc(58,y-8,13,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#facc15'; ctx.beginPath(); ctx.moveTo(44,y-16); ctx.lineTo(58,y-32); ctx.lineTo(72,y-16); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#ef4444'; ctx.beginPath(); ctx.arc(58,y-20,3,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#ef4444'; ctx.fillRect(57,y-14,2,6);
+  ctx.fillStyle='#fff'; ctx.fillRect(61,y-10,4,3); ctx.fillStyle='#000'; ctx.fillRect(63,y-10,2,3);
+  let pull = isPulling ? pullPower*0.4 : 0;
+  ctx.strokeStyle='#3b82f6'; ctx.lineWidth=7; ctx.beginPath(); ctx.moveTo(66,y+16); ctx.lineTo(86,y+2); ctx.stroke();
+  ctx.strokeStyle='#1e40af'; ctx.lineWidth=6; ctx.beginPath(); ctx.moveTo(52,y+16); ctx.lineTo(68-pull,y); ctx.stroke();
+  ctx.strokeStyle='#facc15'; ctx.lineWidth=5; ctx.beginPath(); ctx.arc(94,y,56,-Math.PI/2.3,Math.PI/2.3); ctx.stroke();
+  ctx.strokeStyle='#fff'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(94,y-50); ctx.lineTo(94,y+50); ctx.stroke();
+  if(divineMode>0 || weapon==='brahm' || weapon==='chakra'){ ctx.fillStyle='rgba(250,204,21,0.25)'; ctx.beginPath(); ctx.arc(58,y,62,0,Math.PI*2); ctx.fill(); }
   if(!arrow){
-    ctx.strokeStyle='#111'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(35,y); ctx.lineTo(105,y); ctx.stroke();
-    ctx.fillStyle='#ef4444'; ctx.beginPath(); ctx.moveTo(105,y); ctx.lineTo(92,y-5); ctx.lineTo(92,y+5); ctx.fill();
+    let tipX = 108 - pull;
+    ctx.strokeStyle='#111'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(38-pull,y); ctx.lineTo(tipX,y); ctx.stroke();
+    ctx.fillStyle= weapon==='brahm' ? '#f97316' : weapon==='chakra' ? '#06b6d4' : weapon==='gada' ? '#78716c' : '#facc15';
+    ctx.beginPath(); ctx.moveTo(tipX,y); ctx.lineTo(tipX-12,y-5); ctx.lineTo(tipX-12,y+5); ctx.fill();
+    if(isPulling){ ctx.fillStyle='#facc15'; ctx.font='bold 12px Arial'; ctx.fillText('खींच रहे हैं... '+Math.round(pullPower)+'%', 10, y-55); }
   }
 }
+function drawRavan(d){
+  let s=1.9;
+  ctx.fillStyle='rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(d.x,d.y+38*s,32*s,6,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#7f1d1d'; ctx.beginPath(); ctx.ellipse(d.x,d.y,26*s,32*s,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#facc15'; ctx.fillRect(d.x-18*s,d.y-2*s,36*s,6*s);
+  for(let i=0;i<10;i++){
+    let hx = d.x - 22 + (i%5)*11;
+    let hy = d.y - 42 - Math.floor(i/5)*14;
+    ctx.fillStyle= i===2 ? '#fca5a5' : '#991b1b';
+    ctx.beginPath(); ctx.arc(hx,hy,7,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#facc15'; ctx.beginPath(); ctx.arc(hx,hy-6,2,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#000'; ctx.fillRect(hx-2,hy-1,2,2); ctx.fillRect(hx+1,hy-1,2,2);
+  }
+  ctx.fillStyle='#fff'; ctx.font='bold 12px Arial'; ctx.fillText('👑 RAVAN - 10 SIR', d.x-42, d.y-68);
+  ctx.fillStyle='#facc15'; ctx.fillText('HP: '+d.hp+'/10', d.x-18, d.y+52);
+}
 function drawDemon(d){
-  let s=d.boss?1.6:1;
-  // body
-  ctx.fillStyle=d.boss?'#7c2d12':'#16a34a';
+  if(d.ravan) return drawRavan(d);
+  let s=d.boss?1.7:1;
+  ctx.fillStyle='rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.ellipse(d.x,d.y+32*s,24*s,5,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#111'; ctx.fillRect(d.x-12*s,d.y+22*s,8*s,12*s); ctx.fillRect(d.x+4*s,d.y+22*s,8*s,12*s);
+  ctx.fillStyle=d.boss?'#7c2d12':'#15803d';
   ctx.beginPath(); ctx.ellipse(d.x,d.y,22*s,28*s,0,0,Math.PI*2); ctx.fill();
-  // horns
-  ctx.strokeStyle='#111'; ctx.lineWidth=3;
-  ctx.beginPath(); ctx.moveTo(d.x-12*s,d.y-22*s); ctx.lineTo(d.x-18*s,d.y-35*s); ctx.moveTo(d.x+12*s,d.y-22*s); ctx.lineTo(d.x+18*s,d.y-35*s); ctx.stroke();
-  // eyes red
-  ctx.fillStyle='#ef4444'; ctx.beginPath(); ctx.arc(d.x-7*s,d.y-5*s,4*s,0,Math.PI*2); ctx.arc(d.x+7*s,d.y-5*s,4*s,0,Math.PI*2); ctx.fill();
-  // teeth
-  ctx.fillStyle='#fff'; ctx.fillRect(d.x-8*s,d.y+8*s,16*s,5*s);
-  ctx.fillStyle='#000'; ctx.font=`bold ${d.boss?14:11}px Arial`; ctx.fillText(d.boss?'BOSS 👹':'👹', d.x-10*s, d.y-32*s);
-  if(d.boss){ ctx.fillStyle='#facc15'; ctx.fillText('HP:'+d.hp, d.x-12, d.y+45); }
+  ctx.fillStyle='#111'; ctx.fillRect(d.x-16*s,d.y-2*s,32*s,10*s);
+  ctx.strokeStyle='#fef3c7'; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(d.x-14*s,d.y-22*s); ctx.lineTo(d.x-20*s,d.y-38*s); ctx.moveTo(d.x+14*s,d.y-22*s); ctx.lineTo(d.x+20*s,d.y-38*s); ctx.stroke();
+  ctx.fillStyle='#ef4444'; ctx.beginPath(); ctx.arc(d.x-8*s,d.y-8*s,4.5*s,0,Math.PI*2); ctx.arc(d.x+8*s,d.y-8*s,4.5*s,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#fff'; ctx.fillRect(d.x-9*s,d.y+8*s,18*s,6*s);
+  ctx.fillStyle='#000'; ctx.fillRect(d.x-3*s,d.y+8*s,2*s,6*s); ctx.fillRect(d.x+2*s,d.y+8*s,2*s,6*s);
+  ctx.fillStyle='#fff'; ctx.font=`bold ${d.boss?13:11}px Arial`; ctx.fillText(d.boss?'👹 BOSS':'👹', d.x-16*s, d.y-40*s);
+  if(d.boss){ ctx.fillStyle='#facc15'; ctx.fillText('HP:'+d.hp, d.x-12, d.y+48); }
 }
 function draw(){
   let bg=getBG();
-  let grad=ctx.createLinearGradient(0,0,0,450);
-  grad.addColorStop(0,bg.sky[0]); grad.addColorStop(1,bg.sky[1]);
-  ctx.fillStyle=grad; ctx.fillRect(0,0,800,450);
-  // sun/moon
-  ctx.fillStyle= level%10<5 ? '#facc15' : '#e2e8f0';
-  ctx.beginPath(); ctx.arc(650,55,22,0,Math.PI*2); ctx.fill();
-  ctx.fillStyle=bg.ground; ctx.fillRect(0,380,800,70);
-  // target
-  ctx.fillStyle='#78350f'; ctx.fillRect(target.x-4,target.y+target.r,8,Math.max(0,380-(target.y+target.r)));
-  let colors=['#ef4444','#fff','#3b82f6','#facc15','#ef4444'];
-  for(let i=0;i<5;i++){ ctx.beginPath(); ctx.arc(target.x,target.y,target.r-i*8,0,Math.PI*2); ctx.fillStyle=colors[i]; ctx.fill(); ctx.strokeStyle='#000'; ctx.stroke(); }
-  demons.forEach(drawDemon);
-  drawArcher();
-  if(arrow){
-    ctx.strokeStyle='#111'; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(arrow.x-70,arrow.y); ctx.lineTo(arrow.x,arrow.y); ctx.stroke();
-    ctx.fillStyle='#ef4444'; ctx.beginPath(); ctx.moveTo(arrow.x,arrow.y); ctx.lineTo(arrow.x-12,arrow.y-6); ctx.lineTo(arrow.x-12,arrow.y+6); ctx.fill();
-  }
-  particles.forEach(p=>{ ctx.fillStyle=p.c; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill(); });
-  ctx.fillStyle='#0ea5e9'; ctx.font='bold 15px Arial';
-  ctx.fillText(wind>0?'🌬️ → '+wind : wind<0?'← 🌬️ '+Math.abs(wind) : '🌬️ शांत', 320, 28);
-}
-function update(){
-  if(gameOver){ loopRunning=false; draw(); return; }
-  frame++;
-  let d=getDifficulty();
-  target.y+=target.dy;
-  if(target.y>320||target.y<80) target.dy*=-1;
-  windTimer++;
-  if(windTimer>150){ wind=Math.floor(Math.random()*(d.windMax*2+1))-d.windMax; windTimer=0; document.getElementById('wind').innerText=wind; document.getElementById('windBar').style.width=(50+wind*8)+'%'; }
-  // demons spawn
-  demonTimer++;
-  if(demonTimer> (220 - level*3) && demons.length < d.demonCount){ spawnDemon(); demonTimer=0; }
-  // demons move left
-  for(let i=demons.length-1;i>=0;i--){
-    let dm=demons[i];
-    dm.x-=dm.speed*2.2; dm.y+=Math.sin((frame+dm.wob)/20)*0.7;
-    if(dm.x<110){ // archer तक पहुंच गया
-      demons.splice(i,1); lives--; playSound('hurt');
-      document.getElementById('lives').innerText=lives;
-      document.getElementById('hpBar').style.width=(lives/3*100)+'%';
-      document.getElementById('msg').innerText=`😱 राक्षस ने हमला किया! Life बची: ${lives}`;
-      if(lives<=0){ gameOver=true; saveScore(); document.getElementById('msg').innerText=`💀 Game Over ${player}! राक्षस जीत गया! Score: ${score} | Level: ${level}`; }
-    }
-  }
-  particles=particles.filter(p=>{ p.x+=p.vx; p.y+=p.vy; p.r-=0.3; return p.r>0; });
-  if(arrow){
-    arrow.x+=16; arrow.y+=wind*0.5;
-    // check demon hit first
-    let hitDemon=-1;
-    for(let i=0;i<demons.length;i++){
-      let dm=demons[i];
-      if(Math.abs(arrow.x-dm.x)<26 && Math.abs(arrow.y-dm.y)<32){ hitDemon=i; break; }
-    }
-    if(hitDemon>=0){
-      let dm=demons[hitDemon]; dm.hp--;
-      if(dm.hp<=0){
-        demons.splice(hitDemon,1); kills++; score+= dm.boss?300:150; playSound('demon');
-        for(let i=0;i<18;i++) particles.push({x:dm.x,y:dm.y,vx:(Math.random()-0.5)*7,vy:(Math.random()-0.5)*7,r:6,c:dm.boss?'#f97316':'#22c55e'});
-        document.getElementById('msg').innerText= dm.boss? `👑 BOSS खत्म! +300 पॉइंट!` : `👹 राक्षस मारा! +150 पॉइंट!`;
-        document.getElementById('kills').innerText=kills;
-      } else {
-        document.getElementById('msg').innerText=`💥 BOSS को चोट लगी! HP: ${dm.hp}`;
-        playSound('hit');
-      }
-      document.getElementById('score').innerText=score;
-      arrow=null; checkLevelUp(); checkEnd();
-    } else {
-      let dx=arrow.x-target.x, dy=arrow.y-target.y, dist=Math.sqrt(dx*dx+dy*dy);
-      if(dist<target.r){
-        let pts=dist<12?100:dist<25?50:dist<35?25:10;
-        score+=pts; playSound('hit');
-        for(let i=0;i<12;i++) particles.push({x:target.x,y:target.y,vx:(Math.random()-0.5)*6,vy:(Math.random()-0.5)*6,r:5,c:'#facc15'});
-        document.getElementById('msg').innerText=`🎯 निशाना! +${pts}`;
-        document.getElementById('score').innerText=score;
-        arrow=null; checkLevelUp(); checkEnd();
-      } else if(arrow.x>800){
-        playSound('miss'); document.getElementById('msg').innerText='❌ चूक गए!'; arrow=null; checkEnd();
-      }
-    }
-  }
-  draw(); requestAnimationFrame(update);
-}
-function checkLevelUp(){
-  // हर 150 Score पर Next Level, या 5 राक्षस मारने पर
-  let need = 150 + (level-1)*50;
-  if(score >= need && level<50){
-    level++; arrows+=4; // हर Level पर 4 तीर Bonus
-    applyLevel(); playSound('level');
-    document.getElementById('arrows').innerText=arrows;
-    document.getElementById('msg').innerText=`🔥 LEVEL ${level} / 50 ! अब और कठिन! Background: ${getBG().name} | +4 तीर मिले!`;
-    if(level===50) document.getElementById('msg').innerText=`🏆 FINAL LEVEL 50! तुम Legend हो!`;
-  }
-  if(level>=50 && score>= 150 + 49*50 + 1000){
-    gameOver=true; saveScore();
-    document.getElementById('msg').innerText=`👑 ${player} ने 50 Level जीत लिए! तुम ARCHERY KING हो! Score: ${score}`;
-  }
-}
-function shoot(){
-  if(gameOver||arrow||arrows<=0) return;
-  arrows--; document.getElementById('arrows').innerText=arrows;
-  arrow={x:105,y:aimY}; playSound('shoot');
-}
-function checkEnd(){
-  if(arrows<=0 && !arrow && lives>0){
-    // तीर खत्म तो 5 तीर और दो, पर Life -1
-    if(level<50){
-      arrows=5; lives--; document.getElementById('arrows').innerText=arrows; document.getElementById('lives').innerText=lives;
-      document.getElementById('hpBar').style.width=(lives/3*100)+'%';
-      document.getElementById('msg').innerText=`⚠️ तीर खत्म! +5 तीर मिले, पर 1 Life गई!`;
-      if(lives<=0){ gameOver=true; saveScore(); document.getElementById('msg').innerText=`💀 Game Over! Score: ${score}`; }
-    } else { gameOver=true; saveScore(); }
-  }
-}
-canvas.addEventListener('mousemove',e=>{ let r=canvas.getBoundingClientRect(); aimY=(e.clientY-r.top)*(450/r.height); aimY=Math.max(70,Math.min(360,aimY)); });
-canvas.addEventListener('click',shoot);
-canvas.addEventListener('touchmove',e=>{ let r=canvas.getBoundingClientRect(); aimY=(e.touches[0].clientY-r.top)*(450/r.height); e.preventDefault(); },{passive:false});
-document.getElementById('shoot').onclick=shoot;
-document.getElementById('soundBtn').onclick=function(){ soundOn=!soundOn; this.innerText=soundOn?'🔊 SOUND: ON':'🔇 SOUND: OFF'; };
-document.getElementById('shareBtn').onclick=()=>{
-  let text=`🏹 Archery War में ${player} ने Level ${level} तक पहुंचकर ${score} पॉइंट बनाए! 👹 ${kills} राक्षस मारे! क्या तुम हरा सकते हो? ${location.href}`;
-  window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank');
-};
-document.getElementById('restart').onclick=()=>{
-  score=0; arrows=12; level=1; lives=3; kills=0; arrow=null; gameOver=false; demons=[]; wind=0;
-  document.getElementById('score').innerText=0; document.getElementById('arrows').innerText=12; document.getElementById('lives').innerText=3; document.getElementById('kills').innerText=0;
-  document.getElementById('hpBar').style.width='100%';
-  document.getElementById('msg').innerText='नया युद्ध शुरू!';
-  applyLevel();
-  if(!loopRunning){ loopRunning=true; update(); }
-};
-renderLeaderboard();
-</script> 
-<script>
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js');
-}
-</script>
-</body>
-</html>
+  if(divineMode>0
